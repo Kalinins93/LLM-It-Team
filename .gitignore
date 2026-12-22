@@ -1,0 +1,4 @@
+node_modules/
+.env
+.env.pipeline
+scripts/.env.pipeline
