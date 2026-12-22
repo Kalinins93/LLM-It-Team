@@ -5,96 +5,87 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Interview Prep</title>
   <style>
-    body{font-family:Arial,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;line-height:1.4}
-    h1{margin-bottom:8px}.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-    button,select,input,textarea{padding:8px 10px;font-size:14px}
-    button{cursor:pointer} .card{border:1px solid #ddd;border-radius:8px;padding:12px;margin:10px 0}
-    .muted{color:#666} pre{white-space:pre-wrap;background:#f7f7f7;padding:10px;border-radius:6px}
-    #status{padding:8px 0;font-weight:600}
+    :root{--bg:#0b1020;--card:#141b2f;--muted:#9aa4bf;--text:#eef2ff;--accent:#6ea8fe;--accent2:#7ee787;--border:#24304f}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,Arial,sans-serif;background:linear-gradient(180deg,#0b1020,#111936);color:var(--text)}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    h1{margin:0 0 6px;font-size:32px} .sub{color:var(--muted);margin:0 0 20px}
+    .panel{background:rgba(20,27,47,.9);border:1px solid var(--border);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    button,select,input,textarea{font:inherit;border-radius:10px;border:1px solid var(--border);padding:10px 14px}
+    select,input,textarea{background:#0f1630;color:var(--text)}
+    button{background:#1a2442;color:var(--text);cursor:pointer;transition:.15s transform,.15s background,.15s border}
+    button:hover{transform:translateY(-1px);background:#22305a;border-color:#3a4f80}
+    button:focus,select:focus,input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:2px}
+    .primary{background:var(--accent);color:#081225;border-color:transparent;font-weight:700}
+    .primary:hover{background:#8bbaff}
+    .card{background:#10172a;border:1px solid var(--border);border-radius:14px;padding:14px;margin:12px 0}
+    .meta{color:var(--muted);font-size:13px;margin-bottom:6px}
+    #status{color:var(--accent2);font-weight:600;margin:8px 0}
+    pre{white-space:pre-wrap;background:#0d1426;padding:12px;border-radius:10px;border:1px solid var(--border)}
+    .grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+    @media (max-width:800px){.grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
-  <h1>Interview Prep</h1>
-  <p class="muted">Подготовка к собеседованиям IT-специалистов: вопросы, чек-листы, практика.</p>
+  <div class="wrap">
+    <h1>Interview Prep</h1>
+    <p class="sub">Тренажёр для подготовки к IT-собеседованиям: вопросы, чек-листы, практика и самопроверка.</p>
 
-  <div class="row">
-    <button id="btnHealth">Проверить API</button>
-    <select id="role">
-      <option value="">Все роли</option>
-      <option value="frontend">Frontend</option>
-      <option value="backend">Backend</option>
-      <option value="qa">QA</option>
-      <option value="devops">DevOps</option>
-    </select>
-    <select id="level">
-      <option value="">Любой уровень</option>
-      <option value="junior">Junior</option>
-      <option value="middle">Middle</option>
-    </select>
-    <button id="btnQuestions">Загрузить вопросы</button>
-    <button id="btnRandom">Случайный вопрос</button>
-    <button id="btnChecklists">Загрузить чек-листы</button>
-  </div>
-
-  <div id="status" class="muted">Готово.</div>
-  <div id="output"></div>
-
-  <div class="card">
-    <h3>Проверка ответа (практика)</h3>
-    <div class="row">
-      <input id="qid" type="number" placeholder="ID вопроса" min="1" style="width:140px" />
-      <button id="btnCheck">Проверить ответ</button>
+    <div class="panel">
+      <div class="row">
+        <button id="btnHealth" class="primary">Проверить API</button>
+        <select id="role"><option value="">Все роли</option><option value="frontend">Frontend</option><option value="backend">Backend</option><option value="qa">QA</option><option value="devops">DevOps</option></select>
+        <select id="level"><option value="">Любой уровень</option><option value="junior">Junior</option><option value="middle">Middle</option></select>
+        <button id="btnQuestions">Загрузить вопросы</button>
+        <button id="btnRandom">Случайный вопрос</button>
+        <button id="btnChecklists">Загрузить чек-листы</button>
+      </div>
+      <div id="status">Готово.</div>
     </div>
-    <textarea id="answer" rows="4" style="width:100%" placeholder="Введите ваш ответ..."></textarea>
-    <pre id="checkResult" class="muted">Результат проверки появится здесь.</pre>
-  </div>
 
+    <div class="grid">
+      <div class="panel"><h3 style="margin-top:0">Материалы</h3><div id="output"><p class="muted">Нажмите кнопку, чтобы загрузить вопросы или чек-листы.</p></div></div>
+      <div class="panel">
+        <h3 style="margin-top:0">Практика</h3>
+        <div class="row"><input id="qid" type="number" placeholder="ID вопроса" min="1" style="width:140px" /><button id="btnCheck" class="primary">Проверить ответ</button></div>
+        <p><textarea id="answer" rows="8" style="width:100%" placeholder="Введите ваш ответ..."></textarea></p>
+        <pre id="checkResult">Результат проверки появится здесь.</pre>
+      </div>
+    </div>
+  </div>
 <script>
 const out = document.getElementById('output');
 const statusEl = document.getElementById('status');
 const setStatus = (t) => statusEl.textContent = t;
 async function api(path, opts){ const r = await fetch(path, opts); const d = await r.json(); if(!r.ok) throw new Error(d.error||('HTTP '+r.status)); return d; }
-
-document.getElementById('btnHealth').onclick = async () => {
-  try { const d = await api('/api/health'); setStatus('API OK: ' + d.service + ' (' + d.ts + ')'); }
-  catch(e){ setStatus('Ошибка API: ' + e.message); }
-};
-
+document.getElementById('btnHealth').onclick = async () => { try { const d = await api('/api/health'); setStatus('API OK: ' + d.service); } catch(e){ setStatus('Ошибка API: ' + e.message); } };
 document.getElementById('btnRandom').onclick = async () => {
   try {
-    const role = document.getElementById('role').value;
-    const level = document.getElementById('level').value;
+    const role = document.getElementById('role').value; const level = document.getElementById('level').value;
     const qs = new URLSearchParams(); if(role) qs.set('role',role); if(level) qs.set('level',level);
     const d = await api('/api/questions/random' + (qs.toString() ? '?' + qs : ''));
     setStatus('Случайный вопрос #' + d.item.id);
-    out.innerHTML = `<div class="card"><b>#${d.item.id}</b> [${d.item.role}/${d.item.level}]<p>${d.item.q}</p><details><summary>Показать ответ</summary><p>${d.item.a}</p></details></div>`;
+    out.innerHTML = `<div class="card"><div class="meta">#${d.item.id} • ${d.item.role} • ${d.item.level}</div><p><b>${d.item.q}</b></p><details><summary>Показать ответ</summary><p>${d.item.a}</p></details></div>`;
     document.getElementById('qid').value = d.item.id;
   } catch(e){ setStatus('Ошибка: ' + e.message); }
 };
-
 document.getElementById('btnQuestions').onclick = async () => {
   try {
-    const role = document.getElementById('role').value;
-    const level = document.getElementById('level').value;
+    const role = document.getElementById('role').value; const level = document.getElementById('level').value;
     const qs = new URLSearchParams(); if(role) qs.set('role',role); if(level) qs.set('level',level);
     const d = await api('/api/questions' + (qs.toString() ? '?' + qs : ''));
     setStatus('Загружено вопросов: ' + d.total);
-    out.innerHTML = d.items.map(q => `<div class="card"><b>#${q.id}</b> [${q.role}/${q.level}]<p>${q.q}</p><details><summary>Показать ответ</summary><p>${q.a}</p></details></div>`).join('') || '<p class="muted">Нет вопросов по фильтру.</p>';
+    out.innerHTML = d.items.map(q => `<div class="card"><div class="meta">#${q.id} • ${q.role} • ${q.level}</div><p><b>${q.q}</b></p><details><summary>Показать ответ</summary><p>${q.a}</p></details></div>`).join('') || '<p class="muted">Нет вопросов по фильтру.</p>';
   } catch(e){ setStatus('Ошибка: ' + e.message); }
 };
-
 document.getElementById('btnChecklists').onclick = async () => {
-  try {
-    const d = await api('/api/checklists');
-    setStatus('Загружено чек-листов: ' + d.items.length);
-    out.innerHTML = d.items.map(c => `<div class="card"><b>${c.title}</b><ul>${c.items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`).join('');
+  try { const d = await api('/api/checklists'); setStatus('Загружено чек-листов: ' + d.items.length);
+    out.innerHTML = d.items.map(c => `<div class="card"><div class="meta">Чек-лист</div><p><b>${c.title}</b></p><ul>${c.items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`).join('');
   } catch(e){ setStatus('Ошибка: ' + e.message); }
 };
-
 document.getElementById('btnCheck').onclick = async () => {
   try {
-    const id = Number(document.getElementById('qid').value);
-    const answer = document.getElementById('answer').value;
+    const id = Number(document.getElementById('qid').value); const answer = document.getElementById('answer').value;
     const d = await api('/api/practice/check', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({id, answer})});
     document.getElementById('checkResult').textContent = `Score: ${d.score}%\nСовпадения: ${d.hits.join(', ') || '-'}\n\nЭталон:\n${d.reference}`;
     setStatus('Проверка выполнена для вопроса #' + d.id);
