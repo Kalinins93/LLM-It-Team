@@ -1,2 +1,3 @@
 2026-12-22T23:42:56 STARTED: Improve Interview Prep UI: buttons, layout, mobile, accessibility. Then deploy prod. Time: 2026-12-22T23:36:27
 2026-12-23T00:17:41 STARTED: Add more interview questions and better answer checking. Then deploy prod. Time: 2026-12-23T00:12:56
+2026-12-23T00:51:46 STARTED: Run regression: check backend API and frontend buttons on prod http://localhost:3001. Fix bugs if found. Time: 2026-12-23T00:47:41
