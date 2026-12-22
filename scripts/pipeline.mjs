@@ -28,12 +28,25 @@ async function callDify(apiKey, query, conversationId = '') {
   const res = await fetch(`${cfg.baseUrl}/chat-messages`, {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ inputs: {}, query, response_mode: 'blocking', user: 'github-pipeline', conversation_id: conversationId }),
+    body: JSON.stringify({ inputs: {}, query, response_mode: 'streaming', user: 'github-pipeline', conversation_id: conversationId || '' }),
   });
-  const text = await res.text();
-  if (!res.ok) throw new Error(`Dify ${res.status}: ${text.slice(0, 500)}`);
-  const data = JSON.parse(text);
-  return { answer: data.answer || '', conversationId: data.conversation_id || '' };
+  if (!res.ok) throw new Error(`Dify ${res.status}: ${(await res.text()).slice(0, 500)}`);
+  const raw = await res.text();
+  let answer = '';
+  let convId = conversationId || '';
+  for (const line of raw.split(/\r?\n/)) {
+    if (!line.startsWith('data:')) continue;
+    const payload = line.slice(5).trim();
+    if (!payload || payload === '[DONE]') continue;
+    try {
+      const evt = JSON.parse(payload);
+      if (evt.conversation_id) convId = evt.conversation_id;
+      if ((evt.event === 'agent_message' || evt.event === 'message') && evt.answer) answer += evt.answer;
+      if (evt.event === 'message_end' && !answer && evt.answer) answer = evt.answer;
+      if (evt.event === 'error') throw new Error(evt.message || evt.code || 'Dify stream error');
+    } catch (e) { /* ignore partial JSON */ }
+  }
+  return { answer, conversationId: convId };
 }
 
 async function postGitHubComment(issueNumber, body) {
