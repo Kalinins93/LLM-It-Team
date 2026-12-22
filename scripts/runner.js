@@ -27,6 +27,24 @@ const actions = {
   docker_restart: () => run('docker compose restart', DIFY),
   docker_build: () => run(`docker build -t ${IMAGE} .` , REPO),
   docker_push: () => run(`docker push ${IMAGE}`, REPO),
+  docker_build_test_cleanup: () => run(`
+$tag = "interview-prep-test:$([guid]::NewGuid().ToString().Substring(0,8))"
+$container = "interview-prep-test-" + [guid]::NewGuid().ToString().Substring(0,8)
+try {
+  docker build -t $tag . | Out-Host
+  if ($LASTEXITCODE -ne 0) { throw "build failed" }
+  docker run -d --name $container -p 127.0.0.1:3001:3001 $tag | Out-Host
+  if ($LASTEXITCODE -ne 0) { throw "run failed" }
+  Start-Sleep -Seconds 2
+  $health = Invoke-RestMethod http://127.0.0.1:3001/api/health
+  $health | ConvertTo-Json -Compress
+  if ($LASTEXITCODE -ne 0) { throw "health check failed" }
+}
+finally {
+  docker rm -f $container 2>$null | Out-Null
+  docker rmi -f $tag 2>$null | Out-Null
+}
+`, REPO),
 };
 
 const server = http.createServer(async (req, res) => {
@@ -36,7 +54,7 @@ const server = http.createServer(async (req, res) => {
       const payload = JSON.parse(body||'{}');
       const {action, cmd, file, content} = payload;
       if (action === 'docker_cmd' && typeof cmd === 'string') {
-        if (!/^(ps|up -d|down|restart|logs --tail \d+|build.*|push.*)$/.test(cmd.trim())) { res.writeHead(400); return res.end(JSON.stringify({ok:false,error:'command not allowed'})); }
+        if (!/^(ps|up -d|down|restart|logs --tail \d+|build.*|push.*|images.*)$/.test(cmd.trim())) { res.writeHead(400); return res.end(JSON.stringify({ok:false,error:'command not allowed'})); }
         const out = await run('docker compose ' + cmd, DIFY);
         res.writeHead(200, {'Content-Type':'application/json'}); return res.end(JSON.stringify({action, cmd, ...out}));
       }
