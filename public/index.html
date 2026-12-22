@@ -67,7 +67,7 @@ document.getElementById('btnRandom').onclick = async () => {
     const qs = new URLSearchParams(); if(role) qs.set('role',role); if(level) qs.set('level',level);
     const d = await api('/api/questions/random' + (qs.toString() ? '?' + qs : ''));
     setStatus('Случайный вопрос #' + d.item.id);
-    out.innerHTML = <div class="card"><b>#</b> [/]<p></p><details><summary>Показать ответ</summary><p></p></details></div>;
+    out.innerHTML = `<div class="card"><b>#${d.item.id}</b> [${d.item.role}/${d.item.level}]<p>${d.item.q}</p><details><summary>Показать ответ</summary><p>${d.item.a}</p></details></div>`;
     document.getElementById('qid').value = d.item.id;
   } catch(e){ setStatus('Ошибка: ' + e.message); }
 };
