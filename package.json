@@ -1,0 +1,13 @@
+{
+  "name": "interview-prep",
+  "version": "1.0.0",
+  "description": "Interview prep app (local)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/smoke.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

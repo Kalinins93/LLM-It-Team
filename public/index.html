@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interview Prep</title>
+  <style>
+    body{font-family:Arial,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;line-height:1.4}
+    h1{margin-bottom:8px}.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+    button,select,input,textarea{padding:8px 10px;font-size:14px}
+    button{cursor:pointer} .card{border:1px solid #ddd;border-radius:8px;padding:12px;margin:10px 0}
+    .muted{color:#666} pre{white-space:pre-wrap;background:#f7f7f7;padding:10px;border-radius:6px}
+    #status{padding:8px 0;font-weight:600}
+  </style>
+</head>
+<body>
+  <h1>Interview Prep</h1>
+  <p class="muted">Подготовка к собеседованиям IT-специалистов: вопросы, чек-листы, практика.</p>
+
+  <div class="row">
+    <button id="btnHealth">Проверить API</button>
+    <select id="role">
+      <option value="">Все роли</option>
+      <option value="frontend">Frontend</option>
+      <option value="backend">Backend</option>
+      <option value="qa">QA</option>
+      <option value="devops">DevOps</option>
+    </select>
+    <select id="level">
+      <option value="">Любой уровень</option>
+      <option value="junior">Junior</option>
+      <option value="middle">Middle</option>
+    </select>
+    <button id="btnQuestions">Загрузить вопросы</button>
+    <button id="btnChecklists">Загрузить чек-листы</button>
+  </div>
+
+  <div id="status" class="muted">Готово.</div>
+  <div id="output"></div>
+
+  <div class="card">
+    <h3>Проверка ответа (практика)</h3>
+    <div class="row">
+      <input id="qid" type="number" placeholder="ID вопроса" min="1" style="width:140px" />
+      <button id="btnCheck">Проверить ответ</button>
+    </div>
+    <textarea id="answer" rows="4" style="width:100%" placeholder="Введите ваш ответ..."></textarea>
+    <pre id="checkResult" class="muted">Результат проверки появится здесь.</pre>
+  </div>
+
+<script>
+const out = document.getElementById('output');
+const statusEl = document.getElementById('status');
+const setStatus = (t) => statusEl.textContent = t;
+async function api(path, opts){ const r = await fetch(path, opts); const d = await r.json(); if(!r.ok) throw new Error(d.error||('HTTP '+r.status)); return d; }
+
+document.getElementById('btnHealth').onclick = async () => {
+  try { const d = await api('/api/health'); setStatus('API OK: ' + d.service + ' (' + d.ts + ')'); }
+  catch(e){ setStatus('Ошибка API: ' + e.message); }
+};
+
+document.getElementById('btnQuestions').onclick = async () => {
+  try {
+    const role = document.getElementById('role').value;
+    const level = document.getElementById('level').value;
+    const qs = new URLSearchParams(); if(role) qs.set('role',role); if(level) qs.set('level',level);
+    const d = await api('/api/questions' + (qs.toString() ? '?' + qs : ''));
+    setStatus('Загружено вопросов: ' + d.total);
+    out.innerHTML = d.items.map(q => `<div class="card"><b>#${q.id}</b> [${q.role}/${q.level}]<p>${q.q}</p><details><summary>Показать ответ</summary><p>${q.a}</p></details></div>`).join('') || '<p class="muted">Нет вопросов по фильтру.</p>';
+  } catch(e){ setStatus('Ошибка: ' + e.message); }
+};
+
+document.getElementById('btnChecklists').onclick = async () => {
+  try {
+    const d = await api('/api/checklists');
+    setStatus('Загружено чек-листов: ' + d.items.length);
+    out.innerHTML = d.items.map(c => `<div class="card"><b>${c.title}</b><ul>${c.items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`).join('');
+  } catch(e){ setStatus('Ошибка: ' + e.message); }
+};
+
+document.getElementById('btnCheck').onclick = async () => {
+  try {
+    const id = Number(document.getElementById('qid').value);
+    const answer = document.getElementById('answer').value;
+    const d = await api('/api/practice/check', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({id, answer})});
+    document.getElementById('checkResult').textContent = `Score: ${d.score}%\nСовпадения: ${d.hits.join(', ') || '-'}\n\nЭталон:\n${d.reference}`;
+    setStatus('Проверка выполнена для вопроса #' + d.id);
+  } catch(e){ setStatus('Ошибка проверки: ' + e.message); }
+};
+</script>
+</body>
+</html>
