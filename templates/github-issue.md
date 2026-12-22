@@ -1,4 +1,4 @@
-# GitLab Issue Template (ТЗ)
+# GitHub Issue Template (ТЗ)
 
 ## Резюме
 - **Цель:**
