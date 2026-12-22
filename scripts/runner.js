@@ -6,6 +6,9 @@ const REPO = process.env.REPO || 'C:\\Users\\ilkalinin\\LLM-It-Team';
 const DIFY = process.env.DIFY || 'C:\\Users\\ilkalinin\\dify\\docker';
 const PORT = process.env.PORT || 4016;
 const IMAGE = process.env.IMAGE || 'ghcr.io/kalinins93/llm-it-team:latest';
+const PROD_IMAGE = process.env.PROD_IMAGE || 'interview-prep:prod';
+const PROD_NAME = process.env.PROD_NAME || 'interview-prep-prod';
+const PROD_PORT = process.env.PROD_PORT || '3001';
 
 function run(cmd, cwd=REPO) {
   return new Promise((resolve) => {
@@ -33,10 +36,10 @@ $container = "interview-prep-test-" + [guid]::NewGuid().ToString().Substring(0,8
 try {
   docker build -t $tag . | Out-Host
   if ($LASTEXITCODE -ne 0) { throw "build failed" }
-  docker run -d --name $container -p 127.0.0.1:3001:3001 $tag | Out-Host
+  docker run -d --name $container -p 127.0.0.1:3002:3001 $tag | Out-Host
   if ($LASTEXITCODE -ne 0) { throw "run failed" }
   Start-Sleep -Seconds 2
-  $health = Invoke-RestMethod http://127.0.0.1:3001/api/health
+  $health = Invoke-RestMethod http://127.0.0.1:3002/api/health
   $health | ConvertTo-Json -Compress
   if ($LASTEXITCODE -ne 0) { throw "health check failed" }
 }
@@ -44,6 +47,15 @@ finally {
   docker rm -f $container 2>$null | Out-Null
   docker rmi -f $tag 2>$null | Out-Null
 }
+`, REPO),
+  deploy_prod: () => run(`
+docker build -t ${PROD_IMAGE} . | Out-Host
+if ($LASTEXITCODE -ne 0) { throw "build failed" }
+docker rm -f ${PROD_NAME} 2>$null | Out-Null
+docker run -d --name ${PROD_NAME} --restart unless-stopped -p 127.0.0.1:${PROD_PORT}:3001 ${PROD_IMAGE} | Out-Host
+if ($LASTEXITCODE -ne 0) { throw "run failed" }
+Start-Sleep -Seconds 2
+Invoke-RestMethod http://127.0.0.1:${PROD_PORT}/api/health | ConvertTo-Json -Compress
 `, REPO),
 };
 
