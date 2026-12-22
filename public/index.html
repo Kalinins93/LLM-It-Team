@@ -32,6 +32,7 @@
       <option value="middle">Middle</option>
     </select>
     <button id="btnQuestions">Загрузить вопросы</button>
+    <button id="btnRandom">Случайный вопрос</button>
     <button id="btnChecklists">Загрузить чек-листы</button>
   </div>
 
@@ -57,6 +58,18 @@ async function api(path, opts){ const r = await fetch(path, opts); const d = awa
 document.getElementById('btnHealth').onclick = async () => {
   try { const d = await api('/api/health'); setStatus('API OK: ' + d.service + ' (' + d.ts + ')'); }
   catch(e){ setStatus('Ошибка API: ' + e.message); }
+};
+
+document.getElementById('btnRandom').onclick = async () => {
+  try {
+    const role = document.getElementById('role').value;
+    const level = document.getElementById('level').value;
+    const qs = new URLSearchParams(); if(role) qs.set('role',role); if(level) qs.set('level',level);
+    const d = await api('/api/questions/random' + (qs.toString() ? '?' + qs : ''));
+    setStatus('Случайный вопрос #' + d.item.id);
+    out.innerHTML = <div class="card"><b>#</b> [/]<p></p><details><summary>Показать ответ</summary><p></p></details></div>;
+    document.getElementById('qid').value = d.item.id;
+  } catch(e){ setStatus('Ошибка: ' + e.message); }
 };
 
 document.getElementById('btnQuestions').onclick = async () => {

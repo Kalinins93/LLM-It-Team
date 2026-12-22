@@ -41,6 +41,16 @@ const server = http.createServer((req, res) => {
     if (level) items = items.filter(x => x.level === level);
     return send(res, 200, { items, total: items.length });
   }
+  if (req.method === 'GET' && p === '/api/questions/random') {
+    const data = loadData();
+    const { role, level } = parsed.query;
+    let items = data.questions;
+    if (role) items = items.filter(x => x.role === role);
+    if (level) items = items.filter(x => x.level === level);
+    if (!items.length) return send(res, 404, { ok:false, error:'No questions for filter' });
+    const item = items[Math.floor(Math.random() * items.length)];
+    return send(res, 200, { item });
+  }
   if (req.method === 'GET' && p === '/api/checklists') return send(res, 200, { items: loadData().checklists });
   if (req.method === 'POST' && p === '/api/practice/check') {
     let body = '';
