@@ -6,6 +6,9 @@ const REPO = process.env.REPO || 'C:\\Users\\ilkalinin\\LLM-It-Team';
 const DIFY = process.env.DIFY || 'C:\\Users\\ilkalinin\\dify\\docker';
 const PORT = process.env.PORT || 4016;
 const IMAGE = process.env.IMAGE || 'ghcr.io/kalinins93/llm-it-team:latest';
+const PROD_IMAGE = process.env.PROD_IMAGE || 'interview-prep:prod';
+const PROD_NAME = process.env.PROD_NAME || 'interview-prep-prod';
+const PROD_PORT = process.env.PROD_PORT || '3001';
 
 function run(cmd, cwd=REPO) {
   return new Promise((resolve) => {
@@ -33,10 +36,10 @@ $container = "interview-prep-test-" + [guid]::NewGuid().ToString().Substring(0,8
 try {
   docker build -t $tag . | Out-Host
   if ($LASTEXITCODE -ne 0) { throw "build failed" }
-  docker run -d --name $container -p 127.0.0.1:3001:3001 $tag | Out-Host
+  docker run -d --name $container -p 127.0.0.1:3002:3001 $tag | Out-Host
   if ($LASTEXITCODE -ne 0) { throw "run failed" }
   Start-Sleep -Seconds 2
-  $health = Invoke-RestMethod http://127.0.0.1:3001/api/health
+  $health = Invoke-RestMethod http://127.0.0.1:3002/api/health
   $health | ConvertTo-Json -Compress
   if ($LASTEXITCODE -ne 0) { throw "health check failed" }
 }
@@ -45,6 +48,15 @@ finally {
   docker rmi -f $tag 2>$null | Out-Null
 }
 `, REPO),
+  deploy_prod: () => run(`
+docker build -t ${PROD_IMAGE} . | Out-Host
+if ($LASTEXITCODE -ne 0) { throw "build failed" }
+docker rm -f ${PROD_NAME} 2>$null | Out-Null
+docker run -d --name ${PROD_NAME} --restart unless-stopped -p 127.0.0.1:${PROD_PORT}:3001 ${PROD_IMAGE} | Out-Host
+if ($LASTEXITCODE -ne 0) { throw "run failed" }
+Start-Sleep -Seconds 2
+Invoke-RestMethod http://127.0.0.1:${PROD_PORT}/api/health | ConvertTo-Json -Compress
+`, REPO),
 };
 
 const server = http.createServer(async (req, res) => {
@@ -52,7 +64,16 @@ const server = http.createServer(async (req, res) => {
   let body=''; req.on('data',c=>body+=c); req.on('end', async ()=>{
     try {
       const payload = JSON.parse(body||'{}');
-      const {action, cmd, file, content} = payload;
+      const {action, cmd, file, content, files} = payload;
+      if (action === 'apply_files' && Array.isArray(files)) {
+        for (const f of files) {
+          const target = path.resolve(REPO, f.path || '');
+          if (!target.startsWith(path.resolve(REPO))) { res.writeHead(400); return res.end(JSON.stringify({ok:false,error:'path outside repo'})); }
+          fs.mkdirSync(path.dirname(target), {recursive:true});
+          fs.writeFileSync(target, String(f.content ?? ''), 'utf8');
+        }
+        res.writeHead(200, {'Content-Type':'application/json'}); return res.end(JSON.stringify({ok:true, action, count: files.length}));
+      }
       if (action === 'docker_cmd' && typeof cmd === 'string') {
         if (!/^(ps|up -d|down|restart|logs --tail \d+|build.*|push.*|images.*)$/.test(cmd.trim())) { res.writeHead(400); return res.end(JSON.stringify({ok:false,error:'command not allowed'})); }
         const out = await run('docker compose ' + cmd, DIFY);
@@ -75,7 +96,7 @@ const server = http.createServer(async (req, res) => {
         const data = fs.existsSync(target) ? fs.readFileSync(target,'utf8').slice(-8000) : null;
         res.writeHead(200, {'Content-Type':'application/json'}); return res.end(JSON.stringify({ok:true, action, file, data}));
       }
-      if (!actions[action]) { res.writeHead(400); return res.end(JSON.stringify({ok:false,error:'unknown action', allowed:[...Object.keys(actions),'docker_cmd','run_cmd','write_file','read_file']})); }
+      if (!actions[action]) { res.writeHead(400); return res.end(JSON.stringify({ok:false,error:'unknown action', allowed:[...Object.keys(actions),'docker_cmd','run_cmd','write_file','read_file','apply_files']})); }
       const out = await actions[action]();
       res.writeHead(200, {'Content-Type':'application/json'});
       res.end(JSON.stringify({action, ...out}));

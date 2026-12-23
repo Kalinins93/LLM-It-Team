@@ -10,3 +10,4 @@
 2026-12-23T05:06:36 STARTED: Add more interview questions and better answer checking. Then deploy prod. Time: 2026-12-23T04:59:40
 2026-12-23T05:43:41 STARTED: Run regression: check backend API and frontend buttons on prod http://localhost:3001. Fix bugs if found. Time: 2026-12-23T05:36:36
 2026-12-23T06:20:59 STARTED: Polish service: status, progress, filters, clearer UX. Then deploy prod. Time: 2026-12-23T06:13:41
+2026-12-23T06:58:26 STARTED: Improve Interview Prep UI: buttons, layout, mobile, accessibility. Then deploy prod. Time: 2026-12-23T06:50:59
